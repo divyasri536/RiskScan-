@@ -1,0 +1,83 @@
+{
+  "theme": "dark",
+  "archetype": "Archetype 4 (Swiss & High-Contrast) - Modified for Dark Mode Enterprise Legal Tech",
+  "design_philosophy": {
+    "core_principles": [
+      "Trust & Precision Over 'Cute' Aesthetics: The design must communicate reliability and performance immediately.",
+      "Summary-First Dashboard: Show the overall risk score clearly on top, hiding granular data behind logical components.",
+      "High-Contrast Typography: Use WCAG AA compliant text contrast. Body text should be minimum 4.5:1 ratio against background.",
+      "Semantic Color Usage: Reserve saturated colors exclusively for the 0-100 scale status/risk meters (Green to Red)."
+    ]
+  },
+  "typography": {
+    "heading_font": "General Sans",
+    "body_font": "IBM Plex Sans",
+    "mono_font": "JetBrains Mono",
+    "scales": {
+      "h1": "text-4xl sm:text-5xl font-semibold tracking-tight",
+      "h2": "text-2xl sm:text-3xl font-medium tracking-tight",
+      "h3": "text-xl sm:text-2xl font-medium",
+      "body": "text-base leading-relaxed",
+      "small": "text-sm text-slate-400",
+      "overline": "text-xs font-semibold uppercase tracking-[0.2em] text-slate-400"
+    }
+  },
+  "colors": {
+    "background": "#0B0F19",
+    "surface": "#111827",
+    "surface_hover": "#1F2937",
+    "border": "#1E293B",
+    "text_primary": "#F8FAFC",
+    "text_secondary": "#94A3B8",
+    "brand_primary": "#38BDF8",
+    "risk_scale": {
+      "0_20": "#22C55E",
+      "21_40": "#86EFAC",
+      "41_60": "#FACC15",
+      "61_80": "#FB923C",
+      "81_100": "#EF4444"
+    }
+  },
+  "spacing_and_layout": {
+    "container_padding": "p-6 md:p-8 lg:p-12",
+    "dashboard_grid": "grid grid-cols-1 lg:grid-cols-12 gap-6",
+    "card_style": "bg-[#111827] border border-slate-800 rounded-lg shadow-sm overflow-hidden p-6",
+    "alignment": "Left-align for text and tabular data, right-align numbers"
+  },
+  "components": {
+    "navigation": "Sticky top header, backdrop-blur-md bg-[#0B0F19]/80, 1px bottom border border-slate-800. Contains logo, model selector, user profile.",
+    "buttons": "Shadcn standard but with square/slight radius (rounded-md). brand_primary for active, high contrast on hover.",
+    "upload_zone": "Dashed border border-slate-700 bg-slate-900/50 hover:bg-slate-800/50 transition-colors p-12 text-center rounded-xl",
+    "risk_gauge": "Recharts radial bar or semi-circle donut chart, stroke matches the risk_scale color.",
+    "category_cards": "Grid-cols-1 md:grid-cols-2 lg:grid-cols-4. Each has a label, progress bar (colored by risk), and a 1-sentence explanation.",
+    "tabs": "Shadcn Tabs for switching between Upload File and Paste Text."
+  },
+  "motion": {
+    "hover_states": "transition-colors duration-200 ease-in-out",
+    "entrance": "Staggered fade-in for dashboard widgets (framer-motion)",
+    "progress": "Smooth width transition for risk bars"
+  },
+  "icons": {
+    "library": "lucide-react",
+    "usage": "Use functional icons for categories (e.g., Shield for Compliance, FileText for Legal, DollarSign for Financial)"
+  },
+  "testing": {
+    "rules": "All interactive elements MUST have data-testid attributes (kebab-case, role-based). For example: data-testid='upload-contract-button'."
+  },
+  "media": {
+    "backgrounds": [
+      {
+        "url": "https://images.unsplash.com/photo-1683064325134-3acfdef9c6d7?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA2MTJ8MHwxfHNlYXJjaHwzfHxtb2Rlcm4lMjBsZWdhbCUyMHRlY2glMjBhYnN0cmFjdCUyMGRhcmt8ZW58MHx8fHwxNzgyMzAyNTA1fDA&ixlib=rb-4.1.0&q=85",
+        "description": "Abstract blue background with wavy lines - professional AI and legal vibe.",
+        "usage": "Login screen split layout background image."
+      }
+    ]
+  },
+  "instructions_to_main_agent": [
+    "Use pure Tailwind CSS and Shadcn UI components. Ensure dark mode is forced as default.",
+    "Do NOT use inline styles.",
+    "Implement the dashboard using a bento-like grid (e.g., lg:grid-cols-12 where main chart is col-span-8, side summary is col-span-4).",
+    "Add 'data-testid' to all buttons, inputs, tabs, and file upload zones.",
+    "Use Recharts for the risk gauge chart (Overall Risk), distribution bar chart, and clause risk pie chart."
+  ]
+}
