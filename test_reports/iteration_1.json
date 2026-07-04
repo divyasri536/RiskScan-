@@ -1,0 +1,32 @@
+{
+  "summary": "First-run testing of RiskScan (JWT auth + contract analysis). All backend endpoints and full frontend E2E flow (register, login redirects, analyze via paste, results page, dashboard listing) passed. Emergent LLM key had budget for Claude at test time - analysis succeeded.",
+  "tested_scope": ["backend", "frontend", "auth", "integration"],
+  "passed": [
+    "POST /api/auth/register 200 returns token+user",
+    "POST /api/auth/register duplicate email -> 400 'Email already registered'",
+    "POST /api/auth/login correct creds -> 200 with token",
+    "POST /api/auth/login wrong password -> 401",
+    "GET /api/auth/me without token -> 401",
+    "GET /api/auth/me with bearer -> 200 returns user",
+    "POST /api/contracts/upload (TXT) -> 200 returns extracted text",
+    "POST /api/contracts/analyze (model=claude) -> 200 returns id, overall_risk=58, risk_level, analysis object",
+    "GET /api/contracts -> 200 list containing new contract",
+    "GET /api/contracts/{id} -> 200 with full doc keys (analysis, text, risk_level, ...)",
+    "GET /api/contracts/{id}/download?fmt=pdf -> 200 application/pdf (7KB)",
+    "GET /api/contracts/{id}/download?fmt=json -> 200 application/json",
+    "GET /api/contracts/{id}/download?fmt=txt -> 200 text/plain",
+    "DELETE /api/contracts/{id} -> 200; subsequent GET -> 404",
+    "Frontend: logged-out /dashboard redirects to /login",
+    "Frontend: register -> /dashboard",
+    "Frontend: logged-in /login redirects to /dashboard",
+    "Frontend: New Analysis -> Paste Text tab -> paste -> Analyze -> /results/{id}",
+    "Frontend: download-menu-btn and back-to-dashboard present on results",
+    "Frontend: contract row appears on dashboard after analysis (52% MEDIUM)"
+  ],
+  "failed": [],
+  "action_items": [],
+  "success_rate": {"backend": "100%", "frontend": "100%"},
+  "retest_needed": false,
+  "full_testing_deferred": true,
+  "notes": "Emergent LLM key had budget for Claude Sonnet at test time - analyze succeeded end-to-end (not budget-exceeded as originally warned). GPT/Gemini model paths not individually tested in this pass since Claude is default and worked. PDF/DOCX upload also not tested (only TXT); can be added in full testing pass."
+}
