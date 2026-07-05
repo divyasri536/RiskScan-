@@ -12,14 +12,14 @@ import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
 
 const MODELS = [
-  { value: "claude", label: "Claude Sonnet 4.5", hint: "Best for legal reasoning" },
-  { value: "gpt", label: "GPT-5.2", hint: "Fast & concise" },
-  { value: "gemini", label: "Gemini 3 Flash", hint: "Lightning fast" },
+  { value: "gemini", label: "Gemini 3 Flash", hint: "Fastest · ~10-15s" },
+  { value: "claude", label: "Claude Sonnet 4.5", hint: "Deepest legal reasoning" },
+  { value: "gpt", label: "GPT-5.2", hint: "Balanced" },
 ];
 
 export default function Analyze() {
   const nav = useNavigate();
-  const [model, setModel] = useState("claude");
+  const [model, setModel] = useState("gemini");
   const [title, setTitle] = useState("");
   const [text, setText] = useState("");
   const [filename, setFilename] = useState("");
@@ -62,7 +62,7 @@ export default function Analyze() {
   return (
     <Layout>
       <div className="mb-8">
-        <div className="text-xs uppercase tracking-[0.2em] text-sky-400 mb-2">New analysis</div>
+        <div className="text-xs uppercase tracking-[0.2em] text-violet-400 mb-2">New analysis</div>
         <h1 className="font-display text-4xl sm:text-5xl font-semibold tracking-tight">Analyze a contract</h1>
         <p className="text-slate-400 mt-2">Upload a file or paste text — get a plain-English risk report.</p>
       </div>
@@ -85,10 +85,10 @@ export default function Analyze() {
                   className="upload-zone rounded-xl p-12 text-center cursor-pointer"
                 >
                   {uploading ? (
-                    <div className="flex items-center justify-center gap-2 text-sky-400"><Loader2 className="animate-spin" size={18} /> Reading file…</div>
+                    <div className="flex items-center justify-center gap-2 text-violet-400"><Loader2 className="animate-spin" size={18} /> Reading file…</div>
                   ) : (
                     <>
-                      <div className="mx-auto w-12 h-12 rounded-lg bg-sky-500/10 text-sky-400 flex items-center justify-center mb-4">
+                      <div className="mx-auto w-12 h-12 rounded-lg bg-violet-500/10 text-violet-400 flex items-center justify-center mb-4">
                         <UploadCloud size={22} />
                       </div>
                       <div className="font-display text-lg">Drop your contract here</div>
@@ -107,7 +107,7 @@ export default function Analyze() {
                 {filename && (
                   <div className="mt-4 flex items-center justify-between px-4 py-3 rounded-md bg-slate-800/50 border border-slate-800" data-testid="uploaded-file-row">
                     <div className="flex items-center gap-2 text-sm">
-                      <FileText size={16} className="text-sky-400" />
+                      <FileText size={16} className="text-violet-400" />
                       <span>{filename}</span>
                       <span className="text-xs text-slate-500 mono">{text.length.toLocaleString()} chars</span>
                     </div>
@@ -165,12 +165,12 @@ export default function Analyze() {
               data-testid="analyze-btn"
               onClick={analyze}
               disabled={analyzing || text.trim().length < 50}
-              className="w-full bg-sky-500 hover:bg-sky-400 text-slate-950 font-medium"
+              className="w-full bg-violet-500 hover:bg-violet-400 text-white font-medium"
             >
               {analyzing ? (<><Loader2 size={16} className="mr-2 animate-spin" /> Analyzing…</>) : (<><Sparkles size={16} className="mr-2" /> Analyze Contract</>)}
             </Button>
             <p className="text-[11px] text-slate-500">
-              Analysis typically takes 15–40 seconds. Contracts up to 60,000 characters are supported.
+              Gemini 3 Flash typically finishes in 10–20 seconds. Contracts up to 35,000 characters are analyzed in full.
             </p>
           </div>
 

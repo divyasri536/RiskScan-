@@ -42,7 +42,7 @@ EMERGENT_LLM_KEY = os.environ["EMERGENT_LLM_KEY"]
 client = AsyncIOMotorClient(MONGO_URL)
 db = client[DB_NAME]
 
-app = FastAPI(title="RiskScan – Smart Contract Review")
+app = FastAPI(title="Riskora – Smart Contract Review")
 api = APIRouter(prefix="/api")
 
 logging.basicConfig(level=logging.INFO)
@@ -66,7 +66,7 @@ class UserPublic(BaseModel):
 class AnalyzeRequest(BaseModel):
     text: Optional[str] = None
     title: Optional[str] = None
-    model: str = "claude"  # 'claude' | 'gpt' | 'gemini'
+    model: str = "gemini"  # 'gemini' | 'claude' | 'gpt' — Gemini is fastest by default
 
 class ContractSummary(BaseModel):
     id: str
@@ -127,50 +127,46 @@ MODEL_MAP = {
     "gemini": ("gemini", "gemini-3-flash-preview"),
 }
 
-SYSTEM_PROMPT = """You are a senior legal analyst that reviews contracts and returns ONLY a valid JSON object.
-Analyze the contract holistically and produce a structured risk assessment.
+SYSTEM_PROMPT = """You are a legal analyst. Read the contract and return ONLY a valid JSON object matching the schema. No markdown, no code fence, no commentary.
 
 Rules:
-- Never invent content not present in the contract.
-- If information is missing or ambiguous, state so clearly instead of assuming.
-- Every explanation must be ONE sentence, plain English, no legal jargon, understandable by non-lawyers.
-- Percentages are integers between 0 and 100.
-- Risk levels use: "Very Low", "Low", "Medium", "High", "Critical" based on 0-20, 21-40, 41-60, 61-80, 81-100.
+- Never invent content not in the contract; say "not specified" when a clause is absent.
+- Every explanation is ONE plain-English sentence, no legal jargon.
+- Percentages are integers 0-100.
+- Risk levels: "Very Low" 0-20, "Low" 21-40, "Medium" 41-60, "High" 61-80, "Critical" 81-100.
+- Be concise. Summary <=10 bullets. Recommendations <=8.
 
-Return EXACTLY this JSON schema (no markdown, no code fence):
+Schema:
 {
-  "title": "short contract title (5-8 words)",
-  "overall_risk": 0-100,
-  "risk_level": "Very Low|Low|Medium|High|Critical",
-  "categories": [
-     {"name":"Financial Risk","score":0-100,"explanation":"one sentence"},
-     {"name":"Legal Risk","score":0-100,"explanation":"one sentence"},
-     {"name":"Compliance Risk","score":0-100,"explanation":"one sentence"},
-     {"name":"Operational Risk","score":0-100,"explanation":"one sentence"},
-     {"name":"Privacy Risk","score":0-100,"explanation":"one sentence"},
-     {"name":"Termination Risk","score":0-100,"explanation":"one sentence"},
-     {"name":"Payment Risk","score":0-100,"explanation":"one sentence"}
-  ],
-  "clauses": [
-     {"name":"Payment Terms","present":true|false,"score":0-100,"explanation":"one sentence"},
-     {"name":"Confidentiality","present":true|false,"score":0-100,"explanation":"one sentence"},
-     {"name":"Termination","present":true|false,"score":0-100,"explanation":"one sentence"},
-     {"name":"Liability","present":true|false,"score":0-100,"explanation":"one sentence"},
-     {"name":"Warranty","present":true|false,"score":0-100,"explanation":"one sentence"},
-     {"name":"Governing Law","present":true|false,"score":0-100,"explanation":"one sentence"},
-     {"name":"Force Majeure","present":true|false,"score":0-100,"explanation":"one sentence"},
-     {"name":"Arbitration","present":true|false,"score":0-100,"explanation":"one sentence"},
-     {"name":"Intellectual Property","present":true|false,"score":0-100,"explanation":"one sentence"},
-     {"name":"Data Protection","present":true|false,"score":0-100,"explanation":"one sentence"},
-     {"name":"Indemnification","present":true|false,"score":0-100,"explanation":"one sentence"}
-  ],
-  "missing_clauses": [
-     {"name":"clause name","why_it_matters":"one plain-english sentence"}
-  ],
-  "summary": ["bullet 1", "..."] ,
-  "recommendations": ["actionable recommendation 1", "..."]
+ "title":"5-8 word title",
+ "overall_risk":0-100,
+ "risk_level":"Very Low|Low|Medium|High|Critical",
+ "categories":[
+  {"name":"Financial Risk","score":0-100,"explanation":"one sentence"},
+  {"name":"Legal Risk","score":0-100,"explanation":"one sentence"},
+  {"name":"Compliance Risk","score":0-100,"explanation":"one sentence"},
+  {"name":"Operational Risk","score":0-100,"explanation":"one sentence"},
+  {"name":"Privacy Risk","score":0-100,"explanation":"one sentence"},
+  {"name":"Termination Risk","score":0-100,"explanation":"one sentence"},
+  {"name":"Payment Risk","score":0-100,"explanation":"one sentence"}
+ ],
+ "clauses":[
+  {"name":"Payment Terms","present":true|false,"score":0-100,"explanation":"one sentence"},
+  {"name":"Confidentiality","present":true|false,"score":0-100,"explanation":"one sentence"},
+  {"name":"Termination","present":true|false,"score":0-100,"explanation":"one sentence"},
+  {"name":"Liability","present":true|false,"score":0-100,"explanation":"one sentence"},
+  {"name":"Warranty","present":true|false,"score":0-100,"explanation":"one sentence"},
+  {"name":"Governing Law","present":true|false,"score":0-100,"explanation":"one sentence"},
+  {"name":"Force Majeure","present":true|false,"score":0-100,"explanation":"one sentence"},
+  {"name":"Arbitration","present":true|false,"score":0-100,"explanation":"one sentence"},
+  {"name":"Intellectual Property","present":true|false,"score":0-100,"explanation":"one sentence"},
+  {"name":"Data Protection","present":true|false,"score":0-100,"explanation":"one sentence"},
+  {"name":"Indemnification","present":true|false,"score":0-100,"explanation":"one sentence"}
+ ],
+ "missing_clauses":[{"name":"clause name","why_it_matters":"one sentence"}],
+ "summary":["bullet1","..."],
+ "recommendations":["actionable rec 1","..."]
 }
-Summary must be at most 10 bullets. Recommendations should be practical and specific.
 """
 
 def _extract_json(text: str) -> dict:
@@ -186,15 +182,15 @@ def _extract_json(text: str) -> dict:
     return json.loads(text[start:end + 1])
 
 async def analyze_with_llm(contract_text: str, model_key: str, session_id: str) -> dict:
-    provider, model_name = MODEL_MAP.get(model_key, MODEL_MAP["claude"])
+    provider, model_name = MODEL_MAP.get(model_key, MODEL_MAP["gemini"])
     chat = LlmChat(
         api_key=EMERGENT_LLM_KEY,
         session_id=session_id,
         system_message=SYSTEM_PROMPT,
     ).with_model(provider, model_name)
 
-    # Truncate super long contracts to keep costs sane
-    trimmed = contract_text[:60000]
+    # Truncate long contracts to keep latency low
+    trimmed = contract_text[:35000]
     user_msg = UserMessage(text=f"Analyze this contract and return only the JSON per the schema.\n\nCONTRACT:\n{trimmed}")
 
     resp = await chat.send_message(user_msg)
@@ -315,7 +311,7 @@ def build_pdf(doc: dict) -> bytes:
     body = ParagraphStyle("body", parent=styles["BodyText"], fontSize=10, leading=14)
     elems = []
     a = doc.get("analysis", {})
-    elems.append(Paragraph(f"RiskScan Report – {doc.get('title','Contract')}", h1))
+    elems.append(Paragraph(f"Riskora Report – {doc.get('title','Contract')}", h1))
     elems.append(Spacer(1, 10))
     elems.append(Paragraph(f"Overall Risk: <b>{a.get('overall_risk',0)}%</b> ({a.get('risk_level','')})", h2))
     elems.append(Paragraph(f"Model used: {doc.get('model','')}", body))
@@ -358,7 +354,7 @@ def build_pdf(doc: dict) -> bytes:
 def build_txt(doc: dict) -> str:
     a = doc.get("analysis", {})
     lines = []
-    lines.append(f"RiskScan Report - {doc.get('title','Contract')}")
+    lines.append(f"Riskora Report - {doc.get('title','Contract')}")
     lines.append(f"Overall Risk: {a.get('overall_risk',0)}% ({a.get('risk_level','')})")
     lines.append(f"Model: {doc.get('model','')}")
     lines.append(f"Generated: {doc.get('created_at','')}")
@@ -414,7 +410,7 @@ async def download_report(cid: str, fmt: str = "pdf", user=Depends(get_current_u
 # ---------- Health ----------
 @api.get("/")
 async def root():
-    return {"service": "riskscan", "status": "ok"}
+    return {"service": "riskora", "status": "ok"}
 
 app.include_router(api)
 

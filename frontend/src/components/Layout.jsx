@@ -28,10 +28,10 @@ export default function Layout({ children }) {
       <header className="sticky top-0 z-30 backdrop-blur-md bg-[#0b0f19]/80 border-b border-slate-800">
         <div className="max-w-7xl mx-auto flex items-center justify-between px-6 py-3">
           <Link to="/dashboard" data-testid="nav-logo" className="flex items-center gap-2 font-display font-semibold">
-            <span className="inline-flex items-center justify-center w-8 h-8 rounded-md bg-sky-500/15 text-sky-400 glow-ring">
+            <span className="inline-flex items-center justify-center w-8 h-8 rounded-md bg-violet-500/15 text-violet-400 glow-ring">
               <ShieldCheck size={18} />
             </span>
-            <span className="tracking-tight">RiskScan</span>
+            <span className="tracking-tight">Riskora</span>
             <span className="mono text-[10px] text-slate-500 ml-1">v1</span>
           </Link>
           <nav className="hidden md:flex items-center gap-1">
@@ -57,7 +57,7 @@ export default function Layout({ children }) {
       </header>
       <main className="max-w-7xl mx-auto px-6 py-8">{children}</main>
       <footer className="max-w-7xl mx-auto px-6 py-6 text-center text-xs text-slate-500">
-        RiskScan · AI-assisted contract review · Not a substitute for legal counsel.
+        Riskora · AI-assisted contract review · Not a substitute for legal counsel.
       </footer>
     </div>
   );

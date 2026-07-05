@@ -35,11 +35,11 @@ export default function Dashboard() {
     <Layout>
       <div className="flex items-end justify-between mb-8 gap-4 flex-wrap">
         <div>
-          <div className="text-xs uppercase tracking-[0.2em] text-sky-400 mb-2">Workspace</div>
+          <div className="text-xs uppercase tracking-[0.2em] text-violet-400 mb-2">Workspace</div>
           <h1 className="font-display text-4xl sm:text-5xl font-semibold tracking-tight">Contract Dashboard</h1>
           <p className="text-slate-400 mt-2">Every contract, every risk, at a glance.</p>
         </div>
-        <Button data-testid="new-analysis-btn" onClick={() => nav("/analyze")} className="bg-sky-500 hover:bg-sky-400 text-slate-950 font-medium">
+        <Button data-testid="new-analysis-btn" onClick={() => nav("/analyze")} className="bg-violet-500 hover:bg-violet-400 text-white font-medium">
           <Plus size={16} className="mr-1" /> New Analysis
         </Button>
       </div>
@@ -61,12 +61,12 @@ export default function Dashboard() {
             <div className="p-8 text-center text-slate-400" data-testid="dashboard-loading">Loading…</div>
           ) : items.length === 0 ? (
             <div className="p-12 text-center" data-testid="dashboard-empty">
-              <div className="w-14 h-14 mx-auto rounded-lg bg-sky-500/10 text-sky-400 flex items-center justify-center mb-4">
+              <div className="w-14 h-14 mx-auto rounded-lg bg-violet-500/10 text-violet-400 flex items-center justify-center mb-4">
                 <FileSearch size={22} />
               </div>
               <h4 className="font-display text-xl mb-1">No contracts yet</h4>
               <p className="text-slate-400 text-sm max-w-md mx-auto">Upload a PDF/DOCX/TXT or paste text to receive a plain-English risk report.</p>
-              <Button data-testid="empty-start-btn" className="mt-5 bg-sky-500 hover:bg-sky-400 text-slate-950" onClick={() => nav("/analyze")}>
+              <Button data-testid="empty-start-btn" className="mt-5 bg-violet-500 hover:bg-violet-400 text-white" onClick={() => nav("/analyze")}>
                 <Sparkles size={16} className="mr-1" /> Analyze your first contract
               </Button>
             </div>

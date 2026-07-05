@@ -39,7 +39,7 @@ export default function Results() {
   };
 
   if (loading) return <Layout><div className="p-12 text-center text-slate-400" data-testid="results-loading">Loading analysis…</div></Layout>;
-  if (!doc) return <Layout><div className="p-12 text-center" data-testid="results-not-found">Not found. <Link to="/dashboard" className="text-sky-400">Back</Link></div></Layout>;
+  if (!doc) return <Layout><div className="p-12 text-center" data-testid="results-not-found">Not found. <Link to="/dashboard" className="text-violet-400">Back</Link></div></Layout>;
 
   const a = doc.analysis || {};
   const cats = a.categories || [];
@@ -59,7 +59,7 @@ export default function Results() {
 
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button data-testid="download-menu-btn" className="bg-sky-500 hover:bg-sky-400 text-slate-950 font-medium">
+            <Button data-testid="download-menu-btn" className="bg-violet-500 hover:bg-violet-400 text-white font-medium">
               <Download size={16} className="mr-1" /> Download Report
             </Button>
           </DropdownMenuTrigger>
@@ -137,11 +137,11 @@ export default function Results() {
       <div className="grid lg:grid-cols-12 gap-6">
         <div className="lg:col-span-6 card-elev p-6" data-testid="summary-card">
           <div className="text-xs uppercase tracking-[0.2em] text-slate-400">Snapshot</div>
-          <h3 className="font-display text-xl mb-3 flex items-center gap-2"><FileText size={18} className="text-sky-400" /> Contract Summary</h3>
+          <h3 className="font-display text-xl mb-3 flex items-center gap-2"><FileText size={18} className="text-violet-400" /> Contract Summary</h3>
           <ul className="space-y-2">
             {(a.summary || []).map((b, i) => (
               <li key={i} className="flex gap-2 text-sm text-slate-300" data-testid={`summary-${i}`}>
-                <span className="text-sky-400 mono">›</span> {b}
+                <span className="text-violet-400 mono">›</span> {b}
               </li>
             ))}
           </ul>

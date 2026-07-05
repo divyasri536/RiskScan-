@@ -30,13 +30,13 @@ export default function Register() {
     <div className="min-h-screen grid lg:grid-cols-2 bg-[#0b0f19] text-slate-100">
       <div className="hidden lg:flex flex-col justify-between p-12 grid-bg relative border-r border-slate-800">
         <div className="flex items-center gap-2 font-display font-semibold text-lg">
-          <span className="inline-flex items-center justify-center w-9 h-9 rounded-md bg-sky-500/15 text-sky-400 glow-ring">
+          <span className="inline-flex items-center justify-center w-9 h-9 rounded-md bg-violet-500/15 text-violet-400 glow-ring">
             <ShieldCheck size={18} />
           </span>
-          RiskScan
+          Riskora
         </div>
         <div className="max-w-md">
-          <div className="text-xs uppercase tracking-[0.2em] text-sky-400 mb-3">Get started free</div>
+          <div className="text-xs uppercase tracking-[0.2em] text-violet-400 mb-3">Get started free</div>
           <h1 className="font-display text-4xl lg:text-5xl font-semibold leading-tight">
             Turn contracts into <br /> clarity.
           </h1>
@@ -44,13 +44,19 @@ export default function Register() {
             No credit card. Analyze your first contract in under a minute.
           </p>
         </div>
-        <div className="text-xs text-slate-600">© {new Date().getFullYear()} RiskScan</div>
+        <div className="text-xs text-slate-600">© {new Date().getFullYear()} Riskora</div>
       </div>
 
       <div className="flex items-center justify-center p-8">
         <form onSubmit={submit} className="w-full max-w-sm space-y-5 fade-up" data-testid="register-form">
+          <div className="flex items-center gap-2 mb-2" data-testid="register-app-header">
+            <span className="inline-flex items-center justify-center w-8 h-8 rounded-md bg-violet-500/15 text-violet-400 glow-ring">
+              <ShieldCheck size={16} />
+            </span>
+            <span className="font-display font-semibold text-lg tracking-tight">Riskora</span>
+          </div>
           <div className="space-y-1">
-            <div className="text-xs uppercase tracking-[0.2em] text-sky-400">Create account</div>
+            <div className="text-xs uppercase tracking-[0.2em] text-violet-400">Create account</div>
             <h2 className="font-display text-3xl font-semibold">Start reviewing</h2>
           </div>
           <div className="space-y-2">
@@ -65,11 +71,11 @@ export default function Register() {
             <Label htmlFor="password">Password</Label>
             <Input id="password" data-testid="register-password-input" type="password" required value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} placeholder="Min 6 characters" />
           </div>
-          <Button data-testid="register-submit-btn" disabled={busy} className="w-full bg-sky-500 hover:bg-sky-400 text-slate-950 font-medium">
+          <Button data-testid="register-submit-btn" disabled={busy} className="w-full bg-violet-500 hover:bg-violet-400 text-white font-medium">
             {busy ? "Creating…" : (<>Create account <ArrowRight size={16} className="ml-1" /></>)}
           </Button>
           <p className="text-sm text-slate-400 text-center">
-            Already have an account? <Link data-testid="link-to-login" to="/login" className="text-sky-400 hover:underline">Sign in</Link>
+            Already have an account? <Link data-testid="link-to-login" to="/login" className="text-violet-400 hover:underline">Sign in</Link>
           </p>
         </form>
       </div>

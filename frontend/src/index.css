@@ -32,7 +32,7 @@ code, .mono {
 }
 
 /* selection */
-::selection { background: #38bdf8; color: #0b0f19; }
+::selection { background: #8b5cf6; color: #ffffff; }
 
 /* scrollbar */
 ::-webkit-scrollbar { width: 10px; height: 10px; }
@@ -48,7 +48,7 @@ code, .mono {
     --card-foreground: 210 40% 98%;
     --popover: 217 33% 12%;
     --popover-foreground: 210 40% 98%;
-    --primary: 199 89% 60%;
+    --primary: 258 90% 66%;
     --primary-foreground: 222 47% 11%;
     --secondary: 217 33% 17%;
     --secondary-foreground: 210 40% 98%;
@@ -60,7 +60,7 @@ code, .mono {
     --destructive-foreground: 210 40% 98%;
     --border: 215 28% 20%;
     --input: 215 28% 20%;
-    --ring: 199 89% 60%;
+    --ring: 258 90% 66%;
     --radius: 0.5rem;
   }
 }
@@ -79,7 +79,7 @@ code, .mono {
 }
 
 .glow-ring {
-  box-shadow: 0 0 0 1px rgba(56,189,248,0.25), 0 20px 40px -20px rgba(56,189,248,0.35);
+  box-shadow: 0 0 0 1px rgba(139,92,246,0.30), 0 20px 40px -20px rgba(139,92,246,0.45);
 }
 
 .card-elev {
@@ -93,7 +93,7 @@ code, .mono {
   background: rgba(15, 23, 42, 0.6);
   transition: background-color 200ms ease, border-color 200ms ease;
 }
-.upload-zone:hover { background: rgba(30, 41, 59, 0.6); border-color: #38bdf8; }
+.upload-zone:hover { background: rgba(30, 41, 59, 0.6); border-color: #8b5cf6; }
 
 .fade-up { animation: fadeUp .5s ease both; }
 @keyframes fadeUp {

@@ -1,0 +1,33 @@
+{
+  "summary": "Verified Riskora rename, violet theme, hidden Emergent badge, faster Gemini default model, and end-to-end analyze/results/download flow. Backend all critical endpoints pass. Frontend UI shows Riskora branding, violet accent (rgb(139,92,246)), all data-testids present. All three models (gemini/claude/gpt) succeed. Downloads work with fmt param.",
+  "tested_scope": ["backend", "frontend", "auth", "integration"],
+  "passed": [
+    "GET /api/ returns {service:'riskora', status:'ok'}",
+    "POST /api/auth/login works (existing test@riskscan.dev/password123) — returns 'token' field",
+    "POST /api/auth/register creates new user",
+    "GET /api/auth/me returns user with valid Bearer token",
+    "POST /api/contracts/analyze default (gemini) succeeded in ~11s (faster than iteration 1)",
+    "POST /api/contracts/analyze with model=claude (~26s) and model=gpt (~16s) both succeeded",
+    "Analyze response shape: overall_risk, risk_level, categories(7), clauses(11), missing_clauses, summary, recommendations",
+    "GET /api/contracts/{id}/download?fmt=pdf returns application/pdf (4650 bytes)",
+    "GET /api/contracts/{id}/download?fmt=json returns valid JSON",
+    "GET /api/contracts/{id}/download?fmt=txt returns 'Riskora Report - <title>' as first line (Riskora Report header confirmed)",
+    "Login page: data-testid 'login-app-header' visible with 'Riskora' text",
+    "Login page: submit button background rgb(139,92,246) = violet-500 (not blue)",
+    "Login page: footer '© 2026 Riskora'; no 'RiskScan' text found in body",
+    "Register page: data-testid 'register-app-header' visible with 'Riskora'; violet Create account button",
+    "Register page: no 'RiskScan' text",
+    "Page title = 'Riskora | AI Contract Review'",
+    "Emergent badge element has computed display:none",
+    "Analyze page: default model shows 'Gemini 3 Flash — Fastest · ~10-15s'; dropdown has gemini/claude/gpt options",
+    "Analyze page: analyze-btn is violet; end-to-end Analyze click navigated to /results/{id}",
+    "Results page: renders violet Download Report button, gauge SVG, per-category bar chart, category cards; 'Riskora' branding present, no 'RiskScan' text",
+    "Download menu has data-testid 'download-menu-btn'"
+  ],
+  "failed": [],
+  "action_items": [],
+  "success_rate": {"backend": "100%", "frontend": "100%"},
+  "retest_needed": false,
+  "full_testing_deferred": true,
+  "notes": "Login redirects to /dashboard (not /analyze); working as designed. Backend download param name is 'fmt' (not 'format') and frontend Results.jsx already uses fmt=, so integration is consistent."
+}
