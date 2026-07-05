@@ -302,78 +302,204 @@ async def delete_contract(cid: str, user=Depends(get_current_user)):
     return {"ok": True}
 
 # ---------- Download report ----------
+RISK_HEX = {
+    "Very Low": "#10B981",
+    "Low": "#4ADE80",
+    "Medium": "#F59E0B",
+    "High": "#F97316",
+    "Critical": "#F43F5E",
+}
+
+def _lvl_color(score: int):
+    return colors.HexColor(RISK_HEX[risk_level_from(int(score))])
+
 def build_pdf(doc: dict) -> bytes:
     buf = io.BytesIO()
-    pdf = SimpleDocTemplate(buf, pagesize=letter, topMargin=0.6 * inch, bottomMargin=0.6 * inch)
+    pdf = SimpleDocTemplate(
+        buf, pagesize=letter,
+        topMargin=0.55 * inch, bottomMargin=0.55 * inch,
+        leftMargin=0.6 * inch, rightMargin=0.6 * inch,
+        title=f"Riskora Report – {doc.get('title','Contract')}",
+        author="Riskora",
+    )
     styles = getSampleStyleSheet()
-    h1 = ParagraphStyle("h1", parent=styles["Heading1"], textColor=colors.HexColor("#0f172a"), fontSize=20)
-    h2 = ParagraphStyle("h2", parent=styles["Heading2"], textColor=colors.HexColor("#0f172a"), fontSize=14)
-    body = ParagraphStyle("body", parent=styles["BodyText"], fontSize=10, leading=14)
+    h1 = ParagraphStyle("h1", parent=styles["Heading1"], textColor=colors.HexColor("#0f172a"), fontSize=22, spaceAfter=4, leading=26)
+    subtitle = ParagraphStyle("sub", parent=styles["BodyText"], textColor=colors.HexColor("#64748b"), fontSize=10, spaceAfter=14)
+    h2 = ParagraphStyle("h2", parent=styles["Heading2"], textColor=colors.HexColor("#0f172a"), fontSize=13, spaceBefore=14, spaceAfter=6)
+    body = ParagraphStyle("body", parent=styles["BodyText"], fontSize=10, leading=14, textColor=colors.HexColor("#1e293b"))
+    small = ParagraphStyle("small", parent=styles["BodyText"], fontSize=9, textColor=colors.HexColor("#64748b"))
+
+    a = doc.get("analysis", {}) or {}
+    overall = int(a.get("overall_risk", 0))
+    lvl = a.get("risk_level", risk_level_from(overall))
+    lvl_color = _lvl_color(overall)
+
     elems = []
-    a = doc.get("analysis", {})
-    elems.append(Paragraph(f"Riskora Report – {doc.get('title','Contract')}", h1))
-    elems.append(Spacer(1, 10))
-    elems.append(Paragraph(f"Overall Risk: <b>{a.get('overall_risk',0)}%</b> ({a.get('risk_level','')})", h2))
-    elems.append(Paragraph(f"Model used: {doc.get('model','')}", body))
-    elems.append(Paragraph(f"Generated: {doc.get('created_at','')}", body))
-    elems.append(Spacer(1, 12))
 
-    elems.append(Paragraph("Risk Categories", h2))
-    data = [["Category", "Score", "Explanation"]]
-    for c in a.get("categories", []):
-        data.append([c.get("name",""), f"{c.get('score',0)}%", c.get("explanation","")])
-    t = Table(data, colWidths=[1.6*inch, 0.7*inch, 4.2*inch])
-    t.setStyle(TableStyle([
-        ("BACKGROUND",(0,0),(-1,0),colors.HexColor("#1f2937")),
-        ("TEXTCOLOR",(0,0),(-1,0),colors.white),
-        ("GRID",(0,0),(-1,-1),0.25,colors.HexColor("#94a3b8")),
-        ("FONTSIZE",(0,0),(-1,-1),9),
-        ("VALIGN",(0,0),(-1,-1),"TOP"),
-        ("ROWBACKGROUNDS",(0,1),(-1,-1),[colors.white, colors.HexColor("#f1f5f9")]),
+    # Header block
+    elems.append(Paragraph(f"Riskora Contract Risk Report", h1))
+    elems.append(Paragraph(f"{doc.get('title','Untitled Contract')} · Model: {doc.get('model','')} · {doc.get('created_at','')[:19].replace('T',' ')}", subtitle))
+
+    # Overall risk banner
+    banner = Table(
+        [[Paragraph(f"<b><font size=22 color='white'>{overall}%</font></b>", body),
+          Paragraph(f"<font color='white' size=11>OVERALL CONTRACT RISK</font><br/>"
+                    f"<font color='white' size=16><b>{lvl} Risk</b></font>", body)]],
+        colWidths=[1.4*inch, 5.2*inch]
+    )
+    banner.setStyle(TableStyle([
+        ("BACKGROUND",(0,0),(-1,-1), lvl_color),
+        ("VALIGN",(0,0),(-1,-1),"MIDDLE"),
+        ("ALIGN",(0,0),(0,0),"CENTER"),
+        ("LEFTPADDING",(0,0),(-1,-1),16),
+        ("RIGHTPADDING",(0,0),(-1,-1),16),
+        ("TOPPADDING",(0,0),(-1,-1),14),
+        ("BOTTOMPADDING",(0,0),(-1,-1),14),
+        ("ROUNDEDCORNERS",[8,8,8,8]),
     ]))
+    elems.append(banner)
+    elems.append(Spacer(1, 8))
+
+    # Categories table with colored risk pill
+    elems.append(Paragraph("Risk Categories", h2))
+    data = [["Category", "Level", "Score", "Explanation"]]
+    styles_rows = []
+    for i, c in enumerate(a.get("categories", []), start=1):
+        cs = int(c.get("score", 0))
+        clvl = risk_level_from(cs)
+        data.append([c.get("name",""), clvl, f"{cs}%", Paragraph(c.get("explanation",""), body)])
+        styles_rows.append(("BACKGROUND",(1,i),(1,i), _lvl_color(cs)))
+        styles_rows.append(("TEXTCOLOR",(1,i),(1,i), colors.white))
+        styles_rows.append(("FONTSIZE",(1,i),(1,i), 8))
+        styles_rows.append(("ALIGN",(1,i),(2,i), "CENTER"))
+    t = Table(data, colWidths=[1.5*inch, 0.9*inch, 0.6*inch, 3.8*inch], repeatRows=1)
+    t.setStyle(TableStyle([
+        ("BACKGROUND",(0,0),(-1,0), colors.HexColor("#0f172a")),
+        ("TEXTCOLOR",(0,0),(-1,0), colors.white),
+        ("FONTNAME",(0,0),(-1,0),"Helvetica-Bold"),
+        ("FONTSIZE",(0,0),(-1,0),9),
+        ("GRID",(0,0),(-1,-1),0.25,colors.HexColor("#cbd5e1")),
+        ("FONTSIZE",(0,1),(-1,-1),9),
+        ("VALIGN",(0,0),(-1,-1),"MIDDLE"),
+        ("TOPPADDING",(0,0),(-1,-1),6),
+        ("BOTTOMPADDING",(0,0),(-1,-1),6),
+        ("ROWBACKGROUNDS",(0,1),(-1,-1),[colors.white, colors.HexColor("#f8fafc")]),
+    ] + styles_rows))
     elems.append(t)
-    elems.append(Spacer(1, 12))
 
+    # Clauses detected / not detected
+    elems.append(Paragraph("Detected Clauses", h2))
+    cdata = [["Clause", "Present", "Score", "Note"]]
+    cstyles = []
+    for i, c in enumerate(a.get("clauses", []), start=1):
+        present = "Yes" if c.get("present") else "No"
+        cs = int(c.get("score", 0))
+        cdata.append([c.get("name",""), present, f"{cs}%", Paragraph(c.get("explanation",""), body)])
+        cstyles.append(("TEXTCOLOR",(1,i),(1,i), colors.HexColor("#059669") if c.get("present") else colors.HexColor("#e11d48")))
+        cstyles.append(("FONTNAME",(1,i),(1,i),"Helvetica-Bold"))
+    ct = Table(cdata, colWidths=[1.6*inch, 0.7*inch, 0.6*inch, 3.9*inch], repeatRows=1)
+    ct.setStyle(TableStyle([
+        ("BACKGROUND",(0,0),(-1,0), colors.HexColor("#0f172a")),
+        ("TEXTCOLOR",(0,0),(-1,0), colors.white),
+        ("FONTNAME",(0,0),(-1,0),"Helvetica-Bold"),
+        ("FONTSIZE",(0,0),(-1,0),9),
+        ("GRID",(0,0),(-1,-1),0.25,colors.HexColor("#cbd5e1")),
+        ("FONTSIZE",(0,1),(-1,-1),9),
+        ("VALIGN",(0,0),(-1,-1),"MIDDLE"),
+        ("ALIGN",(1,1),(2,-1),"CENTER"),
+        ("TOPPADDING",(0,0),(-1,-1),5),
+        ("BOTTOMPADDING",(0,0),(-1,-1),5),
+        ("ROWBACKGROUNDS",(0,1),(-1,-1),[colors.white, colors.HexColor("#f8fafc")]),
+    ] + cstyles))
+    elems.append(ct)
+
+    # Missing clauses
+    missing = a.get("missing_clauses", []) or []
     elems.append(Paragraph("Missing Clauses", h2))
-    for m in a.get("missing_clauses", []):
-        elems.append(Paragraph(f"<b>{m.get('name','')}</b> – {m.get('why_it_matters','')}", body))
-    elems.append(Spacer(1, 12))
+    if not missing:
+        elems.append(Paragraph("No critical clauses appear to be missing.", small))
+    else:
+        for m in missing:
+            elems.append(Paragraph(
+                f"<font color='#e11d48'><b>• {m.get('name','')}</b></font> — {m.get('why_it_matters','')}", body))
+            elems.append(Spacer(1, 3))
 
-    elems.append(Paragraph("Summary", h2))
-    for b in a.get("summary", []):
-        elems.append(Paragraph(f"• {b}", body))
-    elems.append(Spacer(1, 12))
+    # Summary
+    elems.append(Paragraph("Contract Summary", h2))
+    for b in a.get("summary", []) or []:
+        elems.append(Paragraph(f"<font color='#7c3aed'>▸</font> {b}", body))
+        elems.append(Spacer(1, 2))
 
+    # Recommendations
     elems.append(Paragraph("Recommendations", h2))
-    for r in a.get("recommendations", []):
-        elems.append(Paragraph(f"• {r}", body))
+    for r in a.get("recommendations", []) or []:
+        elems.append(Paragraph(f"<font color='#10b981'>✓</font> {r}", body))
+        elems.append(Spacer(1, 2))
+
+    elems.append(Spacer(1, 16))
+    elems.append(Paragraph(
+        "Generated by Riskora · AI-assisted contract review · Not legal advice.",
+        small))
 
     pdf.build(elems)
     return buf.getvalue()
 
 def build_txt(doc: dict) -> str:
-    a = doc.get("analysis", {})
+    a = doc.get("analysis", {}) or {}
+    sep = "=" * 60
+    thin = "-" * 60
     lines = []
-    lines.append(f"Riskora Report - {doc.get('title','Contract')}")
-    lines.append(f"Overall Risk: {a.get('overall_risk',0)}% ({a.get('risk_level','')})")
-    lines.append(f"Model: {doc.get('model','')}")
-    lines.append(f"Generated: {doc.get('created_at','')}")
+    lines.append(sep)
+    lines.append(f"  RISKORA CONTRACT RISK REPORT")
+    lines.append(sep)
+    lines.append(f"  Title       : {doc.get('title','Untitled Contract')}")
+    lines.append(f"  Model       : {doc.get('model','')}")
+    lines.append(f"  Generated   : {doc.get('created_at','')[:19].replace('T',' ')}")
+    lines.append(thin)
+    lines.append(f"  OVERALL RISK: {a.get('overall_risk',0)}%  [{a.get('risk_level','')} Risk]")
+    lines.append(sep)
     lines.append("")
-    lines.append("== Risk Categories ==")
-    for c in a.get("categories", []):
-        lines.append(f"- {c.get('name','')}: {c.get('score',0)}% - {c.get('explanation','')}")
+
+    lines.append("RISK CATEGORIES")
+    lines.append(thin)
+    for c in a.get("categories", []) or []:
+        cs = int(c.get("score", 0))
+        lines.append(f"  {c.get('name','').ljust(20)}  {str(cs)+'%':>5}   [{risk_level_from(cs)}]")
+        lines.append(f"    → {c.get('explanation','')}")
+        lines.append("")
+
+    lines.append("DETECTED CLAUSES")
+    lines.append(thin)
+    for c in a.get("clauses", []) or []:
+        mark = "[+]" if c.get("present") else "[-]"
+        lines.append(f"  {mark} {c.get('name','').ljust(22)} {str(c.get('score',0))+'%':>5}")
+        lines.append(f"      {c.get('explanation','')}")
     lines.append("")
-    lines.append("== Missing Clauses ==")
-    for m in a.get("missing_clauses", []):
-        lines.append(f"- {m.get('name','')}: {m.get('why_it_matters','')}")
+
+    missing = a.get("missing_clauses", []) or []
+    lines.append("MISSING CLAUSES")
+    lines.append(thin)
+    if not missing:
+        lines.append("  None detected.")
+    for m in missing:
+        lines.append(f"  ! {m.get('name','')}")
+        lines.append(f"      {m.get('why_it_matters','')}")
     lines.append("")
-    lines.append("== Summary ==")
-    for b in a.get("summary", []):
-        lines.append(f"* {b}")
+
+    lines.append("CONTRACT SUMMARY")
+    lines.append(thin)
+    for b in a.get("summary", []) or []:
+        lines.append(f"  • {b}")
     lines.append("")
-    lines.append("== Recommendations ==")
-    for r in a.get("recommendations", []):
-        lines.append(f"* {r}")
+
+    lines.append("RECOMMENDATIONS")
+    lines.append(thin)
+    for r in a.get("recommendations", []) or []:
+        lines.append(f"  ✓ {r}")
+    lines.append("")
+    lines.append(sep)
+    lines.append("  Generated by Riskora · Not legal advice.")
+    lines.append(sep)
     return "\n".join(lines)
 
 @api.get("/contracts/{cid}/download")

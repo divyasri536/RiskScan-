@@ -1,0 +1,24 @@
+{
+  "summary": "Verified user's primary reported bug (Download Report). All 3 formats download correctly via browser and backend. Layout tagline replaced 'v1'. Category cards redesigned with new palette. No regressions detected in login/contracts CRUD.",
+  "tested_scope": ["frontend", "backend", "auth", "integration"],
+  "passed": [
+    "POST /api/auth/login returns 200 + JWT for test@riskscan.dev",
+    "GET /api/contracts returns 6 contracts for the test user",
+    "GET /api/contracts/{id} returns full analysis object (overall_risk=38, risk_level=Low)",
+    "GET /api/contracts/{id}/download?fmt=pdf -> HTTP 200, Content-Type application/pdf, Content-Disposition attachment; filename=\"T1_UI_Test.pdf\", 7501 bytes, starts with %PDF-1.4",
+    "GET /api/contracts/{id}/download?fmt=json -> HTTP 200, application/json, filename=T1_UI_Test.json, valid JSON with keys id/title/analysis/overall_risk/risk_level",
+    "GET /api/contracts/{id}/download?fmt=txt -> HTTP 200, text/plain; charset=utf-8, filename=T1_UI_Test.txt, starts with RISKORA header, contains RISK CATEGORIES/DETECTED CLAUSES/MISSING CLAUSES/CONTRACT SUMMARY/RECOMMENDATIONS",
+    "Browser Playwright download event fired for PDF (7501B), JSON (6229B), TXT (4764B) with correct suggested filenames — CONFIRMS primary bug fix",
+    "Success toast 'TXT downloaded' visible after download (loading + success toast working)",
+    "Header nav-logo shows 'Riskora' + 'Secure Every Agreement.' tagline; 'v1' string not present",
+    "Results page category-cards-grid uses classes: grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 mb-10",
+    "7 category cards render with colored top accent stripe, risk-level pill (LOW/MEDIUM/VERY LOW), circular ring score, and explanation",
+    "New palette hex colors confirmed in DOM circle strokes: #10B981 (emerald), #4ADE80 (green), #F59E0B (amber)"
+  ],
+  "failed": [],
+  "action_items": [],
+  "success_rate": {"backend": "100%", "frontend": "100%"},
+  "retest_needed": false,
+  "full_testing_deferred": true,
+  "notes": "First browser test hit a transient overlay (success toast) covering the download-menu-btn between rapid consecutive clicks; retrying with page reload between formats worked. Not a product bug — just rapid re-click within the toast lifetime. Real users clicking with normal cadence will not be affected."
+}

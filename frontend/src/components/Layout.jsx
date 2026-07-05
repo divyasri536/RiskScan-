@@ -32,7 +32,9 @@ export default function Layout({ children }) {
               <ShieldCheck size={18} />
             </span>
             <span className="tracking-tight">Riskora</span>
-            <span className="mono text-[10px] text-slate-500 ml-1">v1</span>
+            <span className="hidden sm:inline text-[11px] text-violet-300/70 ml-2 pl-2 border-l border-slate-700 font-normal tracking-wide">
+              Secure Every Agreement.
+            </span>
           </Link>
           <nav className="hidden md:flex items-center gap-1">
             <NavItem to="/dashboard" icon={LayoutDashboard} label="Dashboard" testid="nav-dashboard" active={loc.pathname === "/dashboard"} />
