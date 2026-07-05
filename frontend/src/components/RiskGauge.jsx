@@ -2,10 +2,13 @@ import React from "react";
 import { RadialBarChart, RadialBar, PolarAngleAxis, ResponsiveContainer } from "recharts";
 import { riskColor, riskLevel } from "@/lib/api";
 
+const GAUGE_DOMAIN = [0, 100];
+const GAUGE_BG = { fill: "#1e293b" };
+
 export default function RiskGauge({ score = 0 }) {
   const s = Math.max(0, Math.min(100, Number(score) || 0));
   const color = riskColor(s);
-  const data = [{ name: "risk", value: s, fill: color }];
+  const data = React.useMemo(() => [{ name: "risk", value: s, fill: color }], [s, color]);
   return (
     <div className="relative w-full h-56" data-testid="risk-gauge">
       <ResponsiveContainer>
@@ -17,8 +20,8 @@ export default function RiskGauge({ score = 0 }) {
           endAngle={-30}
           barSize={18}
         >
-          <PolarAngleAxis type="number" domain={[0, 100]} tick={false} />
-          <RadialBar background={{ fill: "#1e293b" }} dataKey="value" cornerRadius={12} />
+          <PolarAngleAxis type="number" domain={GAUGE_DOMAIN} tick={false} />
+          <RadialBar background={GAUGE_BG} dataKey="value" cornerRadius={12} />
         </RadialBarChart>
       </ResponsiveContainer>
       <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">

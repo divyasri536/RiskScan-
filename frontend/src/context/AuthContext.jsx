@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { api } from "@/lib/api";
 
 const AuthCtx = createContext(null);
@@ -10,36 +10,39 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     const token = localStorage.getItem("rs_token");
     if (!token) { setLoading(false); return; }
+    let cancelled = false;
     api.get("/auth/me")
-      .then((r) => setUser(r.data))
+      .then((r) => { if (!cancelled) setUser(r.data); })
       .catch(() => localStorage.removeItem("rs_token"))
-      .finally(() => setLoading(false));
+      .finally(() => { if (!cancelled) setLoading(false); });
+    return () => { cancelled = true; };
   }, []);
 
-  const login = async (email, password) => {
+  const login = useCallback(async (email, password) => {
     const { data } = await api.post("/auth/login", { email, password });
     localStorage.setItem("rs_token", data.token);
     setUser(data.user);
     return data.user;
-  };
+  }, []);
 
-  const register = async (name, email, password) => {
+  const register = useCallback(async (name, email, password) => {
     const { data } = await api.post("/auth/register", { name, email, password });
     localStorage.setItem("rs_token", data.token);
     setUser(data.user);
     return data.user;
-  };
+  }, []);
 
-  const logout = () => {
+  const logout = useCallback(() => {
     localStorage.removeItem("rs_token");
     setUser(null);
-  };
+  }, []);
 
-  return (
-    <AuthCtx.Provider value={{ user, loading, login, register, logout }}>
-      {children}
-    </AuthCtx.Provider>
+  const value = useMemo(
+    () => ({ user, loading, login, register, logout }),
+    [user, loading, login, register, logout],
   );
+
+  return <AuthCtx.Provider value={value}>{children}</AuthCtx.Provider>;
 }
 
 export const useAuth = () => useContext(AuthCtx);
