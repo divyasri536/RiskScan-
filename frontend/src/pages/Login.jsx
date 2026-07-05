@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
-import { ShieldCheck, ArrowRight } from "lucide-react";
+import { ShieldCheck, ArrowRight, Eye, EyeOff } from "lucide-react";
 import { Brand } from "@/components/Brand";
 
 export default function Login() {
@@ -14,6 +14,7 @@ export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
+  const [showPw, setShowPw] = useState(false);
 
   const submit = async (e) => {
     e.preventDefault();
@@ -42,8 +43,8 @@ export default function Login() {
           <div className="mt-8 grid grid-cols-3 gap-4">
             {[
               { k: "0–100", v: "Risk Score" },
-              { k: "11", v: "Clauses Detected" },
-              { k: "7", v: "Risk Categories" },
+              { k: "22+", v: "Clauses Detected" },
+              { k: "12", v: "Risk Categories" },
             ].map((s) => (
               <div key={s.v} className="card-elev p-3">
                 <div className="mono text-violet-400 text-lg">{s.k}</div>
@@ -57,12 +58,12 @@ export default function Login() {
 
       <div className="flex items-center justify-center p-8">
         <form onSubmit={submit} className="w-full max-w-sm space-y-5 fade-up" data-testid="login-form">
-          <div className="mb-2" data-testid="login-app-header">
+          <div className="mb-2 flex justify-center" data-testid="login-app-header">
             <Brand size="md" showTagline={true} testidPrefix="login-app-header-brand" />
           </div>
-          <div className="space-y-1">
+          <div className="space-y-1 text-center">
             <div className="text-xs uppercase tracking-[0.2em] text-violet-400">Sign in</div>
-            <h2 className="font-display text-3xl font-semibold">Welcome back</h2>
+            <h2 className="font-brand text-4xl sm:text-5xl font-bold">Welcome back</h2>
             <p className="text-sm text-slate-400">Access your contract intelligence workspace.</p>
           </div>
 
@@ -72,7 +73,12 @@ export default function Login() {
           </div>
           <div className="space-y-2">
             <Label htmlFor="password">Password</Label>
-            <Input id="password" data-testid="login-password-input" type="password" required value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" />
+            <div className="relative">
+              <Input id="password" data-testid="login-password-input" type={showPw ? "text" : "password"} required value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" className="pr-10" />
+              <button type="button" data-testid="login-pw-toggle" aria-label={showPw ? "Hide password" : "Show password"} onClick={() => setShowPw(v => !v)} className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-slate-400 hover:text-violet-400 transition-colors">
+                {showPw ? <EyeOff size={16} /> : <Eye size={16} />}
+              </button>
+            </div>
           </div>
 
           <Button data-testid="login-submit-btn" disabled={busy} className="w-full bg-violet-500 hover:bg-violet-400 text-white font-medium">
