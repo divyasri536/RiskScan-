@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { ShieldCheck, ArrowRight } from "lucide-react";
+import { Brand } from "@/components/Brand";
 
 export default function Login() {
   const { login } = useAuth();
@@ -29,12 +30,7 @@ export default function Login() {
   return (
     <div className="min-h-screen grid lg:grid-cols-2 bg-[#0b0f19] text-slate-100">
       <div className="hidden lg:flex flex-col justify-between p-12 grid-bg relative border-r border-slate-800">
-        <div className="flex items-center gap-2 font-display font-semibold text-lg">
-          <span className="inline-flex items-center justify-center w-9 h-9 rounded-md bg-violet-500/15 text-violet-400 glow-ring">
-            <ShieldCheck size={18} />
-          </span>
-          Riskora
-        </div>
+        <Brand size="lg" showTagline={true} testidPrefix="login-hero-brand" />
         <div className="max-w-md">
           <div className="text-xs uppercase tracking-[0.2em] text-violet-400 mb-3">AI Contract Intelligence</div>
           <h1 className="font-display text-4xl lg:text-5xl font-semibold leading-tight">
@@ -61,11 +57,8 @@ export default function Login() {
 
       <div className="flex items-center justify-center p-8">
         <form onSubmit={submit} className="w-full max-w-sm space-y-5 fade-up" data-testid="login-form">
-          <div className="flex items-center gap-2 mb-2" data-testid="login-app-header">
-            <span className="inline-flex items-center justify-center w-8 h-8 rounded-md bg-violet-500/15 text-violet-400 glow-ring">
-              <ShieldCheck size={16} />
-            </span>
-            <span className="font-display font-semibold text-lg tracking-tight">Riskora</span>
+          <div className="mb-2" data-testid="login-app-header">
+            <Brand size="md" showTagline={true} testidPrefix="login-app-header-brand" />
           </div>
           <div className="space-y-1">
             <div className="text-xs uppercase tracking-[0.2em] text-violet-400">Sign in</div>

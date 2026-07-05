@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:ital,wght@0,400;0,500;0,700;1,400;1,500&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700;9..144,800&display=swap");
 @import url("https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600,700&display=swap");
 
 @tailwind base;
@@ -29,6 +29,18 @@ h1, h2, h3, h4, .font-display {
 
 code, .mono {
   font-family: "JetBrains Mono", ui-monospace, monospace;
+}
+
+.font-brand {
+  font-family: "Fraunces", "General Sans", serif;
+  font-variation-settings: "opsz" 144, "SOFT" 50;
+  letter-spacing: -0.02em;
+}
+
+.font-tagline {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-style: italic;
+  letter-spacing: 0.02em;
 }
 
 /* selection */
