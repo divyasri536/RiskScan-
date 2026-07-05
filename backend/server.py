@@ -18,11 +18,9 @@ from datetime import datetime, timezone, timedelta
 
 from emergentintegrations.llm.chat import LlmChat, UserMessage
 
-# PDF/DOCX parsing
 from pypdf import PdfReader
 from docx import Document as DocxDocument
 
-# PDF report generation
 from reportlab.lib.pagesizes import letter
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.units import inch
@@ -48,7 +46,6 @@ api = APIRouter(prefix="/api")
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("riskscan")
 
-# ---------- Models ----------
 class UserRegister(BaseModel):
     name: str
     email: EmailStr
@@ -66,7 +63,7 @@ class UserPublic(BaseModel):
 class AnalyzeRequest(BaseModel):
     text: Optional[str] = None
     title: Optional[str] = None
-    model: str = "gemini"  # 'gemini' | 'claude' | 'gpt' — Gemini is fastest by default
+    model: str = "gemini"
 
 class ContractSummary(BaseModel):
     id: str
@@ -76,7 +73,6 @@ class ContractSummary(BaseModel):
     risk_level: str
     created_at: str
 
-# ---------- Auth utils ----------
 def hash_password(pw: str) -> str:
     return bcrypt.hashpw(pw.encode(), bcrypt.gensalt()).decode()
 
@@ -107,7 +103,6 @@ async def get_current_user(authorization: Optional[str] = Header(None)):
         raise HTTPException(401, "User not found")
     return user
 
-# ---------- Text extraction ----------
 def extract_text_from_bytes(filename: str, data: bytes) -> str:
     name = (filename or "").lower()
     if name.endswith(".pdf"):
@@ -120,7 +115,6 @@ def extract_text_from_bytes(filename: str, data: bytes) -> str:
         return data.decode("utf-8", errors="ignore").strip()
     raise HTTPException(400, "Unsupported file type. Use PDF, DOCX, or TXT.")
 
-# ---------- LLM ----------
 MODEL_MAP = {
     "claude": ("anthropic", "claude-sonnet-4-5-20250929"),
     "gpt": ("openai", "gpt-5.2"),
@@ -171,10 +165,10 @@ Schema:
 
 def _extract_json(text: str) -> dict:
     text = text.strip()
-    # strip code fences if present
+
     text = re.sub(r"^```(?:json)?", "", text).strip()
     text = re.sub(r"```$", "", text).strip()
-    # find first {...} block
+
     start = text.find("{")
     end = text.rfind("}")
     if start == -1 or end == -1:
@@ -189,12 +183,11 @@ async def analyze_with_llm(contract_text: str, model_key: str, session_id: str) 
         system_message=SYSTEM_PROMPT,
     ).with_model(provider, model_name)
 
-    # Truncate long contracts to keep latency low
     trimmed = contract_text[:35000]
     user_msg = UserMessage(text=f"Analyze this contract and return only the JSON per the schema.\n\nCONTRACT:\n{trimmed}")
 
     resp = await chat.send_message(user_msg)
-    # resp may be string or object; normalize
+
     raw = resp if isinstance(resp, str) else getattr(resp, "text", str(resp))
     return _extract_json(raw)
 
@@ -205,7 +198,6 @@ def risk_level_from(score: int) -> str:
     if score <= 80: return "High"
     return "Critical"
 
-# ---------- Routes: Auth ----------
 @api.post("/auth/register")
 async def register(body: UserRegister):
     existing = await db.users.find_one({"email": body.email.lower()})
@@ -233,7 +225,6 @@ async def login(body: UserLogin):
 async def me(user=Depends(get_current_user)):
     return {"id": user["id"], "name": user["name"], "email": user["email"]}
 
-# ---------- Routes: Contracts ----------
 @api.post("/contracts/upload")
 async def upload_contract(file: UploadFile = File(...), user=Depends(get_current_user)):
     data = await file.read()
@@ -258,7 +249,6 @@ async def analyze_contract(body: AnalyzeRequest, user=Depends(get_current_user))
         logger.exception("LLM analysis failed")
         raise HTTPException(500, f"AI analysis failed: {str(e)[:200]}")
 
-    # Ensure risk_level matches score
     if "overall_risk" in result:
         result["risk_level"] = risk_level_from(int(result["overall_risk"]))
 
@@ -301,7 +291,6 @@ async def delete_contract(cid: str, user=Depends(get_current_user)):
         raise HTTPException(404, "Not found")
     return {"ok": True}
 
-# ---------- Download report ----------
 RISK_HEX = {
     "Very Low": "#10B981",
     "Low": "#4ADE80",
@@ -336,11 +325,9 @@ def build_pdf(doc: dict) -> bytes:
 
     elems = []
 
-    # Header block
     elems.append(Paragraph(f"Riskora Contract Risk Report", h1))
     elems.append(Paragraph(f"{doc.get('title','Untitled Contract')} · Model: {doc.get('model','')} · {doc.get('created_at','')[:19].replace('T',' ')}", subtitle))
 
-    # Overall risk banner
     banner = Table(
         [[Paragraph(f"<b><font size=22 color='white'>{overall}%</font></b>", body),
           Paragraph(f"<font color='white' size=11>OVERALL CONTRACT RISK</font><br/>"
@@ -360,7 +347,6 @@ def build_pdf(doc: dict) -> bytes:
     elems.append(banner)
     elems.append(Spacer(1, 8))
 
-    # Categories table with colored risk pill
     elems.append(Paragraph("Risk Categories", h2))
     data = [["Category", "Level", "Score", "Explanation"]]
     styles_rows = []
@@ -387,7 +373,6 @@ def build_pdf(doc: dict) -> bytes:
     ] + styles_rows))
     elems.append(t)
 
-    # Clauses detected / not detected
     elems.append(Paragraph("Detected Clauses", h2))
     cdata = [["Clause", "Present", "Score", "Note"]]
     cstyles = []
@@ -413,7 +398,6 @@ def build_pdf(doc: dict) -> bytes:
     ] + cstyles))
     elems.append(ct)
 
-    # Missing clauses
     missing = a.get("missing_clauses", []) or []
     elems.append(Paragraph("Missing Clauses", h2))
     if not missing:
@@ -424,13 +408,11 @@ def build_pdf(doc: dict) -> bytes:
                 f"<font color='#e11d48'><b>• {m.get('name','')}</b></font> — {m.get('why_it_matters','')}", body))
             elems.append(Spacer(1, 3))
 
-    # Summary
     elems.append(Paragraph("Contract Summary", h2))
     for b in a.get("summary", []) or []:
         elems.append(Paragraph(f"<font color='#7c3aed'>▸</font> {b}", body))
         elems.append(Spacer(1, 2))
 
-    # Recommendations
     elems.append(Paragraph("Recommendations", h2))
     for r in a.get("recommendations", []) or []:
         elems.append(Paragraph(f"<font color='#10b981'>✓</font> {r}", body))
@@ -533,7 +515,6 @@ async def download_report(cid: str, fmt: str = "pdf", user=Depends(get_current_u
         )
     raise HTTPException(400, "fmt must be pdf, json, or txt")
 
-# ---------- Health ----------
 @api.get("/")
 async def root():
     return {"service": "riskora", "status": "ok"}

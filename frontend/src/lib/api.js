@@ -12,11 +12,11 @@ api.interceptors.request.use((cfg) => {
 });
 
 export const RISK_COLORS = {
-  veryLow: "#10B981",   // emerald-500 — safe & vibrant
-  low: "#4ADE80",       // green-400 — fresh
-  medium: "#F59E0B",    // amber-500 — richer than yellow
-  high: "#F97316",      // orange-500 — energetic
-  critical: "#F43F5E",  // rose-500 — bold, not harsh
+  veryLow: "#10B981",
+  low: "#4ADE80",
+  medium: "#F59E0B",
+  high: "#F97316",
+  critical: "#F43F5E",
 };
 
 export const RISK_GRADIENTS = {

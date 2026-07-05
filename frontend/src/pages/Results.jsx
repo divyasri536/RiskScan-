@@ -100,7 +100,6 @@ export default function Results() {
         </DropdownMenu>
       </div>
 
-      {/* Top Section: Gauge + Bar */}
       <div className="grid lg:grid-cols-12 gap-6 mb-8">
         <div className="lg:col-span-4 card-elev p-6" data-testid="overall-risk-card">
           <div className="text-xs uppercase tracking-[0.2em] text-slate-400 mb-2">Overall Contract Risk</div>
@@ -120,7 +119,6 @@ export default function Results() {
         </div>
       </div>
 
-      {/* Category Cards — arranged as risk-tinted tiles with score ring */}
       <div className="mb-6">
         <div className="text-xs uppercase tracking-[0.2em] text-slate-400 mb-3">Risk Categories</div>
       </div>
@@ -148,7 +146,6 @@ export default function Results() {
         })}
       </div>
 
-      {/* Middle: Clause pie + Missing clauses */}
       <div className="grid lg:grid-cols-12 gap-6 mb-10">
         <div className="lg:col-span-6 card-elev p-6" data-testid="clause-pie-card">
           <div className="text-xs uppercase tracking-[0.2em] text-slate-400">Clause risk map</div>
@@ -173,7 +170,6 @@ export default function Results() {
         </div>
       </div>
 
-      {/* Bottom: Summary + Recommendations */}
       <div className="grid lg:grid-cols-12 gap-6">
         <div className="lg:col-span-6 card-elev p-6" data-testid="summary-card">
           <div className="text-xs uppercase tracking-[0.2em] text-slate-400">Snapshot</div>
